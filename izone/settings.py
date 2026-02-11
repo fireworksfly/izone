@@ -236,17 +236,24 @@ izone_mysql_user = os.getenv('IZONE_MYSQL_USER', 'root')
 izone_mysql_pwd = os.getenv('IZONE_MYSQL_PASSWORD', 'python')
 izone_mysql_port = os.getenv('IZONE_MYSQL_PORT', 3306)
 
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.mysql',  # 修改数据库为MySQL，并进行配置
+#         'NAME': izone_mysql_name,  # 数据库的名称
+#         'USER': izone_mysql_user,  # 数据库的用户名
+#         'PASSWORD': izone_mysql_pwd,  # 数据库的密码
+#         'HOST': izone_mysql_host,
+#         'PORT': izone_mysql_port,
+#         'OPTIONS': {'charset': 'utf8mb4', 'use_unicode': True, 'connect_timeout': 30}
+#     }
+# }
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql',  # 修改数据库为MySQL，并进行配置
-        'NAME': izone_mysql_name,  # 数据库的名称
-        'USER': izone_mysql_user,  # 数据库的用户名
-        'PASSWORD': izone_mysql_pwd,  # 数据库的密码
-        'HOST': izone_mysql_host,
-        'PORT': izone_mysql_port,
-        'OPTIONS': {'charset': 'utf8mb4', 'use_unicode': True, 'connect_timeout': 30}
+        'ENGINE': 'django.db.backends.sqlite3',  # 必须准确拼写
+        'NAME': os.path.join(BASE_DIR, 'izone.db'),  # 用 os.path 拼接路径，兼容性最好
     }
 }
+
 # *************************************** 数据库配置结束 **************************************
 
 
@@ -264,6 +271,14 @@ CACHES = {
         }
     }
 }
+
+# # 改用 Django 本地缓存（无外部依赖）
+# CACHES = {
+#     'default': {
+#         'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+#         'LOCATION': 'unique-snowflake',  # 自定义缓存命名空间，随便写
+#     }
+# }
 # *************************************** 缓存配置结束 ***************************************
 
 

@@ -112,3 +112,7 @@ templates/test*.html
 
 # log
 log/*.log*
+
+
+# database
+izone.db
