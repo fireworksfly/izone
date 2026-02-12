@@ -1,19 +1,16 @@
 # encoding: utf-8
 
-from __future__ import absolute_import, division, print_function, unicode_literals
-
 import json
 import os
 import re
 import shutil
 import threading
 import warnings
+from datetime import datetime
 
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
-from django.utils import six
-from django.utils.datetime_safe import datetime
-from django.utils.encoding import force_text
+from django.utils.encoding import force_str
 
 from haystack.backends import BaseEngine, BaseSearchBackend, BaseSearchQuery, EmptyResults, log_query
 from haystack.constants import DJANGO_CT, DJANGO_ID, ID
@@ -48,7 +45,10 @@ from whoosh.writing import AsyncWriter
 # 导入结巴分词，更换搜索引擎
 from jieba.analyse import ChineseAnalyzer
 
-DATETIME_REGEX = re.compile('^(?P<year>\d{4})-(?P<month>\d{2})-(?P<day>\d{2})T(?P<hour>\d{2}):(?P<minute>\d{2}):(?P<second>\d{2})(\.\d{3,6}Z?)?$')
+DATETIME_REGEX = re.compile(
+    r'^(?P<year>\d{4})-(?P<month>\d{2})-(?P<day>\d{2})T'
+    r'(?P<hour>\d{2}):(?P<minute>\d{2}):(?P<second>\d{2})(\.\d{3,6}Z?)?$'
+)
 LOCALS = threading.local()
 LOCALS.RAM_STORE = None
 
@@ -316,7 +316,7 @@ class WhooshSearchBackend(BaseSearchBackend):
                 'hits': 0,
             }
 
-        query_string = force_text(query_string)
+        query_string = force_str(query_string)
 
         # A one-character query (non-wildcard) gets nabbed by a stopwords
         # filter and should yield zero results.
@@ -394,7 +394,7 @@ class WhooshSearchBackend(BaseSearchBackend):
             narrow_searcher = self.index.searcher()
 
             for nq in narrow_queries:
-                recent_narrowed_results = narrow_searcher.search(self.parser.parse(force_text(nq)),
+                recent_narrowed_results = narrow_searcher.search(self.parser.parse(force_str(nq)),
                                                                  limit=None)
 
                 if len(recent_narrowed_results) <= 0:
@@ -519,7 +519,7 @@ class WhooshSearchBackend(BaseSearchBackend):
             narrow_searcher = self.index.searcher()
 
             for nq in narrow_queries:
-                recent_narrowed_results = narrow_searcher.search(self.parser.parse(force_text(nq)),
+                recent_narrowed_results = narrow_searcher.search(self.parser.parse(force_str(nq)),
                                                                  limit=None)
 
                 if len(recent_narrowed_results) <= 0:
@@ -663,7 +663,7 @@ class WhooshSearchBackend(BaseSearchBackend):
         spelling_suggestion = None
         reader = self.index.reader()
         corrector = reader.corrector(self.content_field_name)
-        cleaned_query = force_text(query_string)
+        cleaned_query = force_str(query_string)
 
         if not query_string:
             return spelling_suggestion
@@ -703,12 +703,12 @@ class WhooshSearchBackend(BaseSearchBackend):
             else:
                 value = 'false'
         elif isinstance(value, (list, tuple)):
-            value = u','.join([force_text(v) for v in value])
-        elif isinstance(value, (six.integer_types, float)):
+            value = u','.join([force_str(v) for v in value])
+        elif isinstance(value, (int, float)):
             # Leave it alone.
             pass
         else:
-            value = force_text(value)
+            value = force_str(value)
         return value
 
     def _to_python(self, value):
@@ -722,7 +722,7 @@ class WhooshSearchBackend(BaseSearchBackend):
         elif value == 'false':
             return False
 
-        if value and isinstance(value, six.string_types):
+        if value and isinstance(value, str):
             possible_datetime = DATETIME_REGEX.search(value)
 
             if possible_datetime:
@@ -738,7 +738,7 @@ class WhooshSearchBackend(BaseSearchBackend):
             converted_value = json.loads(value)
 
             # Try to handle most built-in types.
-            if isinstance(converted_value, (list, tuple, set, dict, six.integer_types, float, complex)):
+            if isinstance(converted_value, (list, tuple, set, dict, int, float, complex)):
                 return converted_value
         except:
             # If it fails (SyntaxError or its ilk) or we don't trust it,
@@ -751,9 +751,9 @@ class WhooshSearchBackend(BaseSearchBackend):
 class WhooshSearchQuery(BaseSearchQuery):
     def _convert_datetime(self, date):
         if hasattr(date, 'hour'):
-            return force_text(date.strftime('%Y%m%d%H%M%S'))
+            return force_str(date.strftime('%Y%m%d%H%M%S'))
         else:
-            return force_text(date.strftime('%Y%m%d000000'))
+            return force_str(date.strftime('%Y%m%d000000'))
 
     def clean(self, query_fragment):
         """
@@ -793,7 +793,7 @@ class WhooshSearchQuery(BaseSearchQuery):
             if hasattr(value, 'strftime'):
                 is_datetime = True
 
-            if isinstance(value, six.string_types) and value != ' ':
+            if isinstance(value, str) and value != ' ':
                 # It's not an ``InputType``. Assume ``Clean``.
                 value = Clean(value)
             else:
@@ -836,7 +836,7 @@ class WhooshSearchQuery(BaseSearchQuery):
                     # Iterate over terms & incorportate the converted form of each into the query.
                     terms = []
 
-                    if isinstance(prepared_value, six.string_types):
+                    if isinstance(prepared_value, str):
                         possible_values = prepared_value.split(' ')
                     else:
                         if is_datetime is True:
@@ -865,7 +865,7 @@ class WhooshSearchQuery(BaseSearchQuery):
                     if is_datetime is True:
                         pv = self._convert_datetime(pv)
 
-                    if isinstance(pv, six.string_types) and not is_datetime:
+                    if isinstance(pv, str) and not is_datetime:
                         in_options.append('"%s"' % pv)
                     else:
                         in_options.append('%s' % pv)

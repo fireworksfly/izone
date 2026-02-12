@@ -1,4 +1,4 @@
-一个以 Django 作为框架搭建的个人博客。
+一个以 Django 5 为基础搭建的个人博客。
 
 博客效果： https://tendcode.com/
 
@@ -56,3 +56,23 @@
 - 由于本项目分为几个不同的分支，每个分支的功能是一样的，但是运行的方式不同，所以需要根据分支查看对应的运行wiki
 - 指导 wiki：https://github.com/Hopetree/izone/wiki
 - 部署指导完整步骤：https://tendcode.com/subject/article/izone-install-docs/
+
+## 本地快速启动（Django 5）
+1. 创建并激活虚拟环境
+2. 安装依赖：`pip install -r requirements.txt`
+3. 执行迁移：`python manage.py migrate`
+4. 启动服务：`python manage.py runserver`
+
+## 迁移说明（第三方应用）
+- 项目在 `izone/settings.py` 中通过 `MIGRATION_MODULES` 将 `django_tctip` 与 `webstack` 的迁移文件映射到仓库内 `izone/migration_modules/`。
+- 这样可以避免迁移写入虚拟环境导致团队成员或 CI 环境不一致。
+
+## 生产环境安全变量
+- `IZONE_DEBUG=False`
+- `IZONE_ALLOWED_HOSTS=example.com,www.example.com`
+- `IZONE_SECURE_SSL_REDIRECT=True`
+- `IZONE_SESSION_COOKIE_SECURE=True`
+- `IZONE_CSRF_COOKIE_SECURE=True`
+- `IZONE_SECURE_HSTS_SECONDS=31536000`
+- `IZONE_SECURE_HSTS_INCLUDE_SUBDOMAINS=True`
+- `IZONE_SECURE_HSTS_PRELOAD=True`

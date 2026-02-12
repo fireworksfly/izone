@@ -3,7 +3,7 @@ from django.templatetags.static import static
 from django.http import JsonResponse, HttpResponseRedirect
 from django.utils.html import mark_safe
 from django.core.cache import cache
-from blog.utils import add_views
+from blog.utils import add_views, is_ajax_request
 from .apis.bd_push import push_urls, get_urls
 from .apis.useragent import get_user_agent
 from .apis.docker_search import DockerSearch
@@ -24,7 +24,7 @@ def Toolview(request):
 # 百度主动推送
 @add_views('tool:baidu_push', '百度主动推送')
 def BD_pushview(request):
-    if request.is_ajax() and request.method == "POST":
+    if is_ajax_request(request) and request.method == "POST":
         data = request.POST
         url = data.get('url')
         urls = data.get('url_list')
@@ -36,7 +36,7 @@ def BD_pushview(request):
 # 百度主动推送升级版，提取sitemap链接推送
 @add_views('tool:baidu_push_site', 'Sitemap主动推送')
 def BD_pushview_site(request):
-    if request.is_ajax() and request.method == "POST":
+    if is_ajax_request(request) and request.method == "POST":
         data = request.POST
         url = data.get('url')
         map_url = data.get('map_url')
@@ -54,7 +54,7 @@ def BD_pushview_site(request):
 # 在线正则表达式
 @add_views('tool:regex', '在线正则表达式')
 def regexview(request):
-    if request.is_ajax() and request.method == "POST":
+    if is_ajax_request(request) and request.method == "POST":
         data = request.POST
         texts = data.get('texts')
         regex = data.get('r')
@@ -84,7 +84,7 @@ def regexview(request):
 # 生成请求头
 # @add_views('tool:useragent', 'User-Agent生成器')
 def useragent_view(request):
-    if request.is_ajax() and request.method == "POST":
+    if is_ajax_request(request) and request.method == "POST":
         data = request.POST
         d_lis = data.get('d_lis')
         os_lis = data.get('os_lis')
@@ -106,7 +106,7 @@ def html_characters(request):
 # docker镜像查询
 @add_views('tool:docker_search', 'Docker镜像查询')
 def docker_search_view(request):
-    if request.is_ajax() and request.method == "POST":
+    if is_ajax_request(request) and request.method == "POST":
         data = request.POST
         name = data.get('name')
         # 只有名称在常用镜像列表中的搜索才使用缓存，可以避免对名称的过滤
@@ -137,7 +137,7 @@ def editor_view(request):
 # 词云图
 @add_views('tool:word_cloud', '词云图')
 def word_cloud(request):
-    if request.is_ajax() and request.method == "POST":
+    if is_ajax_request(request) and request.method == "POST":
         data = request.POST
         text = data.get('text')
         stop_text = data.get('stop_text')

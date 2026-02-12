@@ -7,6 +7,7 @@ from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
 from datetime import datetime
 from django.shortcuts import get_object_or_404
+from blog.utils import is_ajax_request
 
 user_model = settings.AUTH_USER_MODEL
 
@@ -14,7 +15,7 @@ user_model = settings.AUTH_USER_MODEL
 @login_required
 @require_POST
 def AddCommentView(request):
-    if request.is_ajax() and request.method == "POST":
+    if is_ajax_request(request) and request.method == "POST":
         data = request.POST
         new_user = request.user
         new_content = data.get('content')
@@ -52,7 +53,7 @@ def NotificationView(request, is_read=None):
 @require_POST
 def mark_to_read(request):
     """将一个消息标记为已读"""
-    if request.is_ajax() and request.method == "POST":
+    if is_ajax_request(request) and request.method == "POST":
         data = request.POST
         user = request.user
         _id = data.get('id')
@@ -72,7 +73,7 @@ def mark_to_read(request):
 @require_POST
 def mark_to_delete(request):
     """将一个消息删除"""
-    if request.is_ajax() and request.method == "POST":
+    if is_ajax_request(request) and request.method == "POST":
         data = request.POST
         user = request.user
         _id = data.get('id')

@@ -26,7 +26,8 @@ from .utils import (site_full_url,
                     ApiResponse,
                     ErrorApiResponse,
                     add_views,
-                    check_request_headers)
+                    check_request_headers,
+                    is_ajax_request)
 from utils.markdown_ext import (
     DelExtension,
     IconExtension,
@@ -300,7 +301,7 @@ class DetailEditView(generic.DetailView):
 @require_http_methods(["POST"])
 def update_article(request):
     """更新文章，仅管理员和作者可以更新"""
-    if request.method == 'POST' and request.is_ajax():
+    if request.method == 'POST' and is_ajax_request(request):
         article_slug = request.POST.get('article_slug')
         article_body = request.POST.get('article_body')
         article_img_link = request.POST.get('article_img_link')
@@ -332,7 +333,7 @@ def friend_add(request):
     @param request:
     @return:
     """
-    if request.method == "POST" and request.is_ajax():
+    if request.method == "POST" and is_ajax_request(request):
         data = request.POST
         name = data.get('name')
         description = data.get('description')

@@ -45,8 +45,8 @@ def get_emoji_imgs(body):
             emoji_url = img_url.format(ii[0], ii[1], ii[0])
             body = re.sub(':{}:'.format(ii[0]), emoji_url, body)
     tag_info = {
-        '<h\d>': '',
-        '</h\d>': '<br>',
+        r'<h\d>': '',
+        r'</h\d>': '<br>',
         '<script.*</script>': '',
         '<meta.*?>': '',
         '<link.*?>': ''

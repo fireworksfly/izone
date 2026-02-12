@@ -14,6 +14,14 @@ from .models import PageView
 logger = logging.getLogger('django')
 
 
+def is_ajax_request(request):
+    """
+    Django 4+ removed request.is_ajax().
+    Keep backward-compatible behavior by checking the header directly.
+    """
+    return request.headers.get('x-requested-with') == 'XMLHttpRequest'
+
+
 class CustomHtmlFormatter(HtmlFormatter):
     def __init__(self, lang_str='', **options):
         super().__init__(**options)
@@ -182,7 +190,7 @@ def add_views(url, name=None, is_cache=True):
             result = func(request, *args, **kwargs)
             # ******* 浏览量增加的逻辑 *******
             # 仅访问页面的时候才进行计算，接口调用不计算，管理员访问也不计算
-            if request.method == "GET" and not request.is_ajax() and not request.user.is_superuser:
+            if request.method == "GET" and not is_ajax_request(request) and not request.user.is_superuser:
                 # 获取或者创建一个实例
                 # logger.info(request.headers.items())
                 if check_request_headers(request.headers):

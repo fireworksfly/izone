@@ -24,7 +24,7 @@ def get_urls(url):
     except:
         return 'miss'
     else:
-        urls = re.findall('<loc>\s*?(.*?)\s*?</loc>', html)
+        urls = re.findall(r'<loc>\s*?(.*?)\s*?</loc>', html)
         return '\n'.join(urls)
 
 
