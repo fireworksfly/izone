@@ -32,6 +32,7 @@ pycryptodome>=3.20,<4.0
 jieba>=0.42.1
 gunicorn>=22,<24
 supervisor>=4.2.5,<5.0
+bleach>=6.1,<7.0
 
 # 如果使用 MySQL，可以改为启用 mysqlclient
 # mysqlclient>=2.2,<3.0

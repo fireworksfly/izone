@@ -3,6 +3,7 @@ from django.conf import settings
 from blog.models import Article
 import re
 
+import bleach
 import markdown
 
 emoji_info = [
@@ -31,6 +32,24 @@ emoji_info = [
      ('yinxian_org', '阴险'), ('yun_thumb', '晕'),
      ('zhouma_thumb', '怒骂'), ('zhuakuang_org', '抓狂')]
 ]
+
+ALLOWED_TAGS = set(bleach.sanitizer.ALLOWED_TAGS).union({
+    'p', 'br', 'hr',
+    'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+    'pre', 'code', 'span', 'div',
+    'table', 'thead', 'tbody', 'tr', 'th', 'td',
+    'img',
+})
+
+ALLOWED_ATTRIBUTES = {
+    '*': ['class', 'id'],
+    'a': ['href', 'title', 'rel', 'target'],
+    'img': ['src', 'alt', 'title', 'class'],
+}
+
+ALLOWED_PROTOCOLS = set(bleach.sanitizer.ALLOWED_PROTOCOLS).union({
+    'mailto',
+})
 
 
 def get_emoji_imgs(body):
@@ -76,12 +95,18 @@ class Comment(models.Model):
 
     def content_to_markdown(self):
         to_md = markdown.markdown(self.content,
-                                  safe_mode='escape',
                                   extensions=[
                                       'markdown.extensions.extra',
                                       'markdown.extensions.codehilite',
                                   ])
-        return get_emoji_imgs(to_md)
+        safe_html = bleach.clean(
+            to_md,
+            tags=ALLOWED_TAGS,
+            attributes=ALLOWED_ATTRIBUTES,
+            protocols=ALLOWED_PROTOCOLS,
+            strip=True,
+        )
+        return get_emoji_imgs(safe_html)
 
 
 class ArticleComment(Comment):
